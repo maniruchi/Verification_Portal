@@ -1,0 +1,7 @@
+# This repository holds only the chef verification portal.
+# Everything else in this folder (backend, admin, chef app, reports, local database) stays out.
+/*
+!/.gitignore
+!/README.md
+!/Mani ruchi chef registration portal.html
+!/portal-assets/
