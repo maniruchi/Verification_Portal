@@ -27,6 +27,14 @@ Then open http://localhost:5180.
 
 ## Backend connection
 
-On `localhost` the portal calls `http://localhost:3000/api`. Anywhere else it calls `/api` on the same site, so in production it must be served from the same domain as the backend API (or the `API` constant near the top of the script changed).
+- On `localhost` the portal calls `http://localhost:3000/api`.
+- On `maniruchi.com` and `www.maniruchi.com` it calls `https://api.maniruchi.com/api`. The backend must allow those two sites in its CORS settings, with credentials.
+- Anywhere else it calls `/api` on the same site.
+
+The `API` constant near the top of the script sets this.
+
+## Where it is published
+
+The portal is published at https://www.maniruchi.com/join/register by the website repository (`Prisim-Enterprise/Mani_Ruchi_Site`), which keeps a copy of this page and its images in its `portal/` folder. After changing the portal here, copy the page and the images there and run that repository's build. Its README has the steps.
 
 The backend needs `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` set for the payment step to work.

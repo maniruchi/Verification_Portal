@@ -516,13 +516,16 @@
 <script>
 /* ------------------------------------------------------------------
    Backend connection. On this computer the portal talks to the local
-   backend; elsewhere it expects the API on the same site under /api.
+   backend. On maniruchi.com (it is served at www.maniruchi.com/join/register)
+   it talks to api.maniruchi.com. Anywhere else it expects the API on the
+   same site under /api.
    Calls used: /auth/otp/request, /auth/otp/verify, /auth/refresh,
    /chefs/me/registration, /chefs/register, /chefs/documents, /uploads,
    /payments/chef-registration/razorpay, /payments/chef-registration/verify.
 ------------------------------------------------------------------- */
 const IS_LOCAL = ["localhost", "127.0.0.1"].includes(location.hostname);
-const API = IS_LOCAL ? "http://localhost:3000/api" : "/api";
+const ON_MANIRUCHI = /(^|\.)maniruchi\.com$/.test(location.hostname) && location.hostname !== "api.maniruchi.com";
+const API = IS_LOCAL ? "http://localhost:3000/api" : ON_MANIRUCHI ? "https://api.maniruchi.com/api" : "/api";
 
 const STEPS = [
   { label: "About you", hint: "Name and contact" }, { label: "Your kitchen", hint: "Name and address" },
