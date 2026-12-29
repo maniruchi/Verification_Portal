@@ -4,7 +4,7 @@ A single-page web portal where a home chef applies to join Mani Ruchi:
 
 1. Signs in with a mobile number and OTP.
 2. Fills in personal, kitchen, licence, bank and food details.
-3. Uploads documents (photo, FSSAI certificate, ID proof, address proof, bank proof, kitchen and food photos).
+3. Uploads documents (photo, FSSAI certificate, Aadhaar card, PAN card, cancelled cheque, bank statement, kitchen photos, and optionally address proof and food photos).
 4. Pays the one-time registration fee (₹499 + 18% GST = ₹588.82) through Razorpay.
 5. Sees the submitted application, the payment receipt and the review status.
 
