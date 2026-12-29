@@ -825,7 +825,7 @@ function renderStatus(justSent, justPaid) {
     under_verification: ["wait", "Under review", justPaid ? "Payment <em>received</em>" : justSent ? "Application <em>received</em>" : paid ? "We are <em>checking</em> your application" : "Your fee is <em>not paid</em> yet",
       paid ? (justPaid ? "Thank you. Your registration fee is paid and your application is with our team. " : "Our team is checking your details and documents. ") + "Sign in here with the same mobile number at any time to see where it stands."
            : "Your details and documents are saved. Pay the registration fee below to complete your application."],
-    approved: ["ok", "Approved", "Welcome to <em>Mani Ruchi</em>", "Your kitchen is approved. Sign in to the Mani Ruchi Chef app with this mobile number to add your dishes and start taking orders."],
+    approved: ["ok", "Approved", "Welcome to <em>Mani Ruchi</em>", "Your kitchen is approved" + (r.chefCode ? " (Chef ID " + r.chefCode + ")" : "") + ". Our team will give you a password. Sign in to the Mani Ruchi Chef app with this mobile number and that password, then choose your own password. Your Chef ID is only a reference for our team; it is not used to sign in."],
     rejected: ["no", "Needs changes", "Your application needs <em>changes</em>", "Our team could not approve the application as it stands. Read the note below, correct the details and send it again."],
     suspended: ["no", "On hold", "Your account is <em>on hold</em>", "Please call us so we can help."],
   }[st] || ["wait", st, "Your application", ""];
