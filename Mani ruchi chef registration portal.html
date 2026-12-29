@@ -19,10 +19,11 @@
     --text: "Anek Latin", system-ui, "Segoe UI", sans-serif;
     --mono: "DM Mono", ui-monospace, Consolas, monospace;
     --ease: cubic-bezier(.2, .8, .2, 1);
+    --r: .875rem; --r-in: .625rem; --lift: 0 1px 0 #f7ecda0d inset, 0 24px 48px -32px #000;
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
-  body { margin: 0; background: var(--bg); color: var(--cream); font: 1.0625rem/1.55 var(--text); overflow-x: clip; }
+  body { margin: 0; background: radial-gradient(60rem 40rem at 100% -10%, #f2a93b17, transparent 60%), radial-gradient(50rem 40rem at -10% 110%, #f2a93b0f, transparent 60%), var(--bg) fixed; color: var(--cream); font: 1.0625rem/1.55 var(--text); overflow-x: clip; }
   h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
   h1, h2, h3 { font-family: var(--serif); font-weight: 350; line-height: 1.06; letter-spacing: -.025em; text-wrap: balance; }
   h1 em, h2 em { color: var(--accent); font-weight: 300; }
@@ -36,10 +37,10 @@
 
   /* ---------- Header ---------- */
   header.top { position: sticky; top: 0; z-index: 20; background: #0b0908e6; backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
-  header.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 4rem; gap: 1rem; }
-  .logo { display: flex; align-items: center; gap: .75rem; text-decoration: none; color: var(--cream); }
-  .logo img { height: 2.5rem; width: auto; display: block; }
-  .logo span { font-family: var(--mono); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--soft); border-left: 1px solid var(--line2); padding-left: .75rem; }
+  header.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 5.5rem; gap: 1rem; }
+  .logo { display: flex; align-items: center; gap: 1.1rem; text-decoration: none; color: var(--cream); }
+  .logo img { height: 4rem; width: auto; display: block; }
+  .logo span { font-family: var(--mono); font-size: 1rem; letter-spacing: .12em; text-transform: uppercase; color: var(--cream); border-left: 1px solid var(--line2); padding: .35rem 0 .35rem 1.1rem; }
   .who { display: flex; align-items: center; gap: .875rem; font-size: .95rem; color: var(--soft); }
   .textbtn { background: none; border: 0; padding: 0; cursor: pointer; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; font-size: .95rem; }
   .textbtn.bad { color: var(--bad); }
@@ -61,11 +62,11 @@
   .hero .lede { margin-top: 1.5rem; max-width: 30rem; font-size: 1.1875rem; color: var(--soft); }
   .plate { position: absolute; z-index: 1; left: 30%; top: 50%; width: min(46rem, 78vw); translate: -50% -42%; opacity: .2; pointer-events: none; animation: spin 90s linear infinite; }
   @keyframes spin { to { rotate: 360deg; } }
-  .slip { padding: clamp(1.25rem, 3vw, 2.25rem); border: 1px solid #f2a93b80; border-radius: .25rem; background: var(--bg2); }
+  .slip { padding: clamp(1.25rem, 3vw, 2.25rem); border: 1px solid #f2a93b80; border-radius: var(--r); background: var(--bg2); }
   .slip h2 { font-size: clamp(1.75rem, 2.6vw, 2.4rem); margin-bottom: .75rem; }
   .slip > p { color: var(--soft); }
   .hint { margin-top: 1rem; font-size: .95rem; line-height: 1.4; color: var(--soft); }
-  .devnote { margin-top: 1rem; padding: .6rem .8rem; border: 1px dashed var(--line2); border-radius: .25rem; font-family: var(--mono); font-size: .75rem; color: var(--soft); }
+  .devnote { margin-top: 1rem; padding: .6rem .8rem; border: 1px dashed var(--line2); border-radius: var(--r); font-family: var(--mono); font-size: .75rem; color: var(--soft); }
   .otp-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: .5rem; }
   .otp-row input { text-align: center; font: 350 1.6rem/1 var(--serif); padding: .7rem 0; }
 
@@ -79,15 +80,7 @@
 
   /* ---------- Wizard ---------- */
   .wizard .wrap { display: grid; grid-template-columns: 17rem minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 4rem); padding-block: clamp(1.75rem, 4vw, 3.5rem) 8rem; }
-  .rail { position: sticky; top: 5.5rem; align-self: start; }
-  .rail ol { list-style: none; padding: 0; margin: 1.5rem 0 0; }
-  .rail button { all: unset; box-sizing: border-box; display: flex; align-items: baseline; gap: .9rem; width: 100%; padding: .8rem 0; border-top: 1px solid var(--line); cursor: pointer; color: var(--soft); transition: color .2s; }
-  .rail button:disabled { cursor: default; opacity: .45; }
-  .rail button:hover:not(:disabled) { color: var(--cream); }
-  .rail .n { font: italic 300 1.5rem/1 var(--serif); color: var(--soft); width: 2rem; flex: none; }
-  .rail .active button { color: var(--cream); }
-  .rail .active .n, .rail .done .n { color: var(--accent); }
-  .rail small { display: block; font-size: .85rem; color: var(--soft); }
+  .rail { position: sticky; top: 7rem; align-self: start; }
   .progress { height: 2px; background: var(--line); margin-top: 1.25rem; }
   .progress i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .5s var(--ease); }
 
@@ -98,7 +91,7 @@
   .panel > h2 { font-size: clamp(2.1rem, 4.2vw, 3.6rem); margin-top: 1.25rem; }
   .panel > .sub { color: var(--soft); margin: 1rem 0 2rem; max-width: 36rem; }
 
-  .card { background: var(--bg2); border: 1px solid var(--line); border-radius: .25rem; padding: clamp(1.1rem, 2.4vw, 1.75rem); margin-bottom: 1.25rem; }
+  .card { background: var(--bg2); border: 1px solid var(--line); border-radius: var(--r); padding: clamp(1.1rem, 2.4vw, 1.75rem); margin-bottom: 1.25rem; }
   .card h3 { font-size: 1.45rem; margin-bottom: .35rem; }
   .card .card-sub { color: var(--soft); font-size: .98rem; margin-bottom: 1.25rem; }
   .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem 1.25rem; }
@@ -108,7 +101,7 @@
   .req { color: var(--accent); margin-left: .2rem; }
   .opt { text-transform: none; letter-spacing: 0; font-family: var(--text); font-size: .85rem; margin-left: .35rem; }
   input:not([type=checkbox]):not([type=radio]):not([type=file]), select, textarea {
-    width: 100%; padding: .8rem .95rem; border: 1px solid var(--line2); border-radius: .25rem; background: var(--bg); color: var(--cream); outline: none; transition: border-color .2s, box-shadow .2s;
+    width: 100%; min-height: 3.1rem; padding: .8rem .95rem; border: 1px solid var(--line2); border-radius: var(--r-in); background: #0e0b09; color: var(--cream); outline: none; transition: border-color .2s, box-shadow .2s;
   }
   select option { background: var(--bg2); }
   textarea { min-height: 6rem; resize: vertical; }
@@ -120,8 +113,8 @@
   .err { font-size: .9rem; color: var(--bad); margin-top: .4rem; display: none; }
   .bad > .err, .bad .err { display: block; }
   .prefix { display: flex; }
-  .prefix span { display: grid; place-items: center; padding: 0 .85rem; border: 1px solid var(--line2); border-right: 0; border-radius: .25rem 0 0 .25rem; background: var(--bg3); color: var(--accent); font-weight: 600; }
-  .prefix input { border-radius: 0 .25rem .25rem 0 !important; }
+  .prefix span { display: grid; place-items: center; padding: 0 .85rem; border: 1px solid var(--line2); border-right: 0; border-radius: var(--r-in) 0 0 var(--r-in); background: var(--bg3); color: var(--accent); font-weight: 600; }
+  .prefix input { border-radius: 0 var(--r-in) var(--r-in) 0 !important; }
   .check { display: flex; align-items: flex-start; gap: .6rem; cursor: pointer; color: var(--soft); font-size: .95rem; margin-top: .6rem; }
   input[type=checkbox] { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); flex: none; margin-top: .2rem; }
 
@@ -145,7 +138,7 @@
   /* ---------- Documents ---------- */
   .note { display: flex; gap: .75rem; border-left: 2px solid var(--accent); background: var(--bg2); padding: .9rem 1rem; color: var(--soft); margin-bottom: 1.25rem; font-size: .98rem; }
   .doc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem; }
-  .doc { border: 1px solid var(--line); border-radius: .25rem; background: var(--bg2); padding: 1.15rem; display: flex; flex-direction: column; gap: .9rem; }
+  .doc { border: 1px solid var(--line); border-radius: var(--r); background: var(--bg2); padding: 1.15rem; display: flex; flex-direction: column; gap: .9rem; }
   .doc.wide { grid-column: 1 / -1; }
   .doc.bad { border-color: var(--bad); }
   .doc-head { display: flex; gap: .85rem; align-items: flex-start; }
@@ -156,23 +149,23 @@
   .tag { margin-left: auto; font-family: var(--mono); font-size: .66rem; letter-spacing: .08em; text-transform: uppercase; padding: .25rem .6rem; border-radius: 4rem; border: 1px solid var(--line2); color: var(--soft); flex: none; white-space: nowrap; }
   .tag.must { border-color: #f2a93b80; color: var(--accent); }
   .tag.ok { border-color: #9ccf8a80; color: var(--good); }
-  .drop { border: 1px dashed var(--line2); border-radius: .25rem; padding: 1.5rem 1rem; text-align: center; cursor: pointer; background: var(--bg); transition: border-color .2s, background .2s; }
+  .drop { border: 1px dashed var(--line2); border-radius: var(--r); padding: 1.5rem 1rem; text-align: center; cursor: pointer; background: var(--bg); transition: border-color .2s, background .2s; }
   .drop:hover, .drop.over { border-color: var(--accent); background: #f2a93b12; }
   .drop svg { width: 1.6rem; height: 1.6rem; color: var(--accent); }
   .drop strong { display: block; font-weight: 500; margin-top: .4rem; }
   .drop u { color: var(--accent); text-underline-offset: 3px; }
   .drop small { color: var(--soft); font-size: .88rem; }
-  .file { display: flex; align-items: center; gap: .85rem; border: 1px solid var(--line2); background: var(--bg); border-radius: .25rem; padding: .6rem; }
-  .thumb { width: 3.5rem; height: 3.5rem; border-radius: .2rem; object-fit: cover; background: var(--bg3); flex: none; display: grid; place-items: center; font-family: var(--mono); font-size: .7rem; color: var(--accent); }
+  .file { display: flex; align-items: center; gap: .85rem; border: 1px solid var(--line2); background: var(--bg); border-radius: var(--r); padding: .6rem; }
+  .thumb { width: 3.5rem; height: 3.5rem; border-radius: .5rem; object-fit: cover; background: var(--bg3); flex: none; display: grid; place-items: center; font-family: var(--mono); font-size: .7rem; color: var(--accent); }
   .file-meta { min-width: 0; flex: 1; }
   .file-name { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .file-size { font-size: .88rem; color: var(--soft); }
   .file-actions { display: flex; flex-direction: column; gap: .2rem; align-items: flex-end; }
   .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: .6rem; }
-  .shot { position: relative; aspect-ratio: 1; border-radius: .2rem; overflow: hidden; border: 1px solid var(--line2); }
+  .shot { position: relative; aspect-ratio: 1; border-radius: .5rem; overflow: hidden; border: 1px solid var(--line2); }
   .shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .shot button { position: absolute; top: .3rem; right: .3rem; width: 1.6rem; height: 1.6rem; border-radius: 50%; border: 0; background: #0b0908cc; color: var(--cream); cursor: pointer; line-height: 1; }
-  .add-shot { aspect-ratio: 1; border: 1px dashed var(--line2); border-radius: .2rem; background: var(--bg); cursor: pointer; display: grid; place-items: center; color: var(--accent); font-size: .9rem; text-align: center; padding: .4rem; }
+  .add-shot { aspect-ratio: 1; border: 1px dashed var(--line2); border-radius: .5rem; background: var(--bg); cursor: pointer; display: grid; place-items: center; color: var(--accent); font-size: .9rem; text-align: center; padding: .4rem; }
   .add-shot:hover, .add-shot.over { border-color: var(--accent); background: #f2a93b12; }
   .kept { font-size: .92rem; color: var(--good); }
 
@@ -185,7 +178,7 @@
   .checklist li { display: flex; align-items: center; gap: .6rem; }
   .dot { width: 1.15rem; height: 1.15rem; border-radius: 50%; display: grid; place-items: center; font-size: .7rem; flex: none; border: 1px solid var(--line2); color: var(--bg); }
   .dot.y { background: var(--good); border-color: var(--good); } .dot.x { background: var(--bad); border-color: var(--bad); }
-  .fee { display: flex; justify-content: space-between; align-items: center; gap: 1rem; border: 1px solid #f2a93b80; border-radius: .25rem; padding: 1.25rem 1.5rem; margin-bottom: 1.25rem; background: linear-gradient(120deg, #f2a93b1f, transparent 70%); }
+  .fee { display: flex; justify-content: space-between; align-items: center; gap: 1rem; border: 1px solid #f2a93b80; border-radius: var(--r); padding: 1.25rem 1.5rem; margin-bottom: 1.25rem; background: linear-gradient(120deg, #f2a93b1f, transparent 70%); }
   .fee b { font: 350 2.4rem/1 var(--serif); color: var(--accent); display: block; margin: .3rem 0; }
   .fee small { color: var(--soft); }
   .bad-text { color: var(--bad); }
@@ -201,15 +194,87 @@
   .pillstat { display: inline-flex; align-items: center; gap: .5rem; font-family: var(--mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; padding: .35rem .8rem; border-radius: 4rem; border: 1px solid var(--line2); }
   .pillstat::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: currentColor; }
   .pillstat.wait { color: var(--accent); border-color: #f2a93b80; } .pillstat.ok { color: var(--good); border-color: #9ccf8a80; } .pillstat.no { color: var(--bad); border-color: #ff8a7380; }
-  .timeline { list-style: none; padding: 0; counter-reset: t; }
-  .timeline li { counter-increment: t; display: flex; gap: 1rem; padding: .9rem 0; border-top: 1px solid var(--line); color: var(--soft); }
-  .timeline li::before { content: counter(t, decimal-leading-zero); font: italic 300 1.5rem/1 var(--serif); color: var(--soft); width: 2rem; flex: none; }
-  .timeline li.done { color: var(--cream); } .timeline li.done::before { color: var(--accent); }
   .reason { border-left: 2px solid var(--bad); padding: .9rem 1rem; background: var(--bg2); margin-bottom: 1.25rem; }
 
-  .toast { position: fixed; left: 50%; bottom: 5.5rem; translate: -50% 0; z-index: 40; max-width: min(34rem, 92vw); background: var(--bg3); border: 1px solid var(--bad); color: var(--cream); padding: .8rem 1.1rem; border-radius: .25rem; box-shadow: 0 10px 40px #000a; }
+  .toast { position: fixed; left: 50%; bottom: 5.5rem; translate: -50% 0; z-index: 40; max-width: min(34rem, 92vw); background: var(--bg3); border: 1px solid var(--bad); color: var(--cream); padding: .8rem 1.1rem; border-radius: var(--r); box-shadow: 0 10px 40px #000a; }
   footer.foot { border-top: 1px solid var(--line); padding-block: 2rem; color: var(--soft); font-size: .95rem; }
   footer.foot .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .75rem 2rem; }
+
+
+  /* ---------- Polish layer: depth, steppers, receipt ---------- */
+  .card, .doc, .slip { background: linear-gradient(180deg, #18130f, #120e0b); box-shadow: var(--lift); }
+  .doc { transition: border-color .25s, translate .25s var(--ease); }
+  .doc:hover { border-color: var(--line2); translate: 0 -2px; }
+  .doc:has(.tag.ok) { border-color: #9ccf8a55; }
+  input:not([type=checkbox]):not([type=radio]):not([type=file]):hover, select:hover, textarea:hover { border-color: #f7ecda70; }
+  .btn { transition: background .25s, color .25s, border-color .25s, translate .25s var(--ease), box-shadow .25s; }
+  .btn:not(.outline) { box-shadow: 0 10px 28px -12px #f2a93bb0; }
+  .btn:hover:not(:disabled) { translate: 0 -2px; }
+  .btn:active:not(:disabled) { translate: 0 0; }
+  #next::after { content: "→"; } #back::before { content: "←"; }
+  .chip[aria-pressed=true]::before { content: "✓"; margin-right: .4rem; }
+  .otp-row input { min-height: 3.6rem; }
+
+  .hero::before { content: ""; position: absolute; inset: 0; z-index: 1; background: radial-gradient(40rem 30rem at 85% 40%, #f2a93b1f, transparent 65%), linear-gradient(90deg, #0b0908 0%, #0b090800 45%); pointer-events: none; }
+  .plate { opacity: .24; mask-image: radial-gradient(circle, #000 52%, transparent 71%); -webkit-mask-image: radial-gradient(circle, #000 52%, transparent 71%); }
+  .slip { box-shadow: var(--lift), 0 40px 90px -50px #f2a93b70; }
+  .perks { list-style: none; padding: 0; margin-top: 2.25rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; max-width: 34rem; }
+  .perks li { border-top: 1px solid var(--line2); padding-top: .9rem; }
+  .perks b { display: block; font: 350 1.7rem/1.1 var(--serif); color: var(--accent); letter-spacing: -.02em; }
+  .perks span { font-size: .9rem; color: var(--soft); line-height: 1.35; display: block; margin-top: .3rem; }
+  .how li { border: 1px solid var(--line); border-radius: var(--r); padding: 1.5rem; background: linear-gradient(180deg, #18130f, #120e0b); transition: border-color .25s, translate .25s var(--ease); }
+  .how li:hover { border-color: #f2a93b80; translate: 0 -3px; }
+  .ready { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; margin-top: 2.5rem; }
+  .ready > div { display: flex; gap: .9rem; align-items: flex-start; border: 1px solid var(--line); border-radius: var(--r); padding: 1.1rem; background: #120e0b; }
+  .ready b { font: 350 1.2rem/1.2 var(--serif); display: block; } .ready small { color: var(--soft); font-size: .9rem; display: block; margin-top: .2rem; }
+  .band .lede { color: var(--soft); margin-top: 1rem; max-width: 40rem; }
+
+  .rail ol { list-style: none; padding: 0; margin: 1.75rem 0 0; }
+  .rail li { position: relative; }
+  .rail li:not(:last-child)::after { content: ""; position: absolute; left: 1.075rem; top: 2.85rem; bottom: -.7rem; width: 1px; background: var(--line2); }
+  .rail li.done:not(:last-child)::after { background: var(--accent); }
+  .rail button { all: unset; box-sizing: border-box; display: flex; align-items: flex-start; gap: 1rem; width: 100%; padding: .7rem 0; cursor: pointer; color: var(--soft); transition: color .2s; }
+  .rail button:disabled { cursor: default; opacity: .45; }
+  .rail button:hover:not(:disabled) { color: var(--cream); }
+  .rail .n { width: 2.15rem; height: 2.15rem; border-radius: 50%; border: 1px solid var(--line2); display: grid; place-items: center; font: 500 .78rem/1 var(--mono); color: var(--soft); background: var(--bg); flex: none; position: relative; z-index: 1; transition: all .25s; }
+  .rail .active button { color: var(--cream); }
+  .rail .active .n { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 0 4px #f2a93b29; }
+  .rail .done .n { background: var(--accent); border-color: var(--accent); color: #1a0f04; font-weight: 700; }
+  .rail small { display: block; font-size: .85rem; color: var(--soft); }
+  .dock { box-shadow: 0 -20px 40px -20px #000; }
+  .dockbar { position: absolute; left: 0; top: -1px; height: 2px; width: 0; background: var(--accent); transition: width .5s var(--ease); }
+
+  .timeline { list-style: none; padding: 0; margin-top: .5rem; }
+  .timeline li { position: relative; padding: 0 0 1.5rem 2.6rem; color: var(--soft); }
+  .timeline li:last-child { padding-bottom: 0; }
+  .timeline li::before { content: ""; position: absolute; left: 0; top: .1rem; width: 1.4rem; height: 1.4rem; border-radius: 50%; border: 1px solid var(--line2); background: var(--bg); font: 700 .72rem/1.4rem var(--text); text-align: center; color: #1a0f04; box-sizing: border-box; }
+  .timeline li:not(:last-child)::after { content: ""; position: absolute; left: .7rem; top: 1.5rem; bottom: -.1rem; width: 1px; background: var(--line2); }
+  .timeline li.done { color: var(--cream); }
+  .timeline li.done::before { content: "✓"; background: var(--accent); border-color: var(--accent); line-height: 1.3rem; }
+  .timeline li.done:has(+ li.done)::after, .timeline li.done:has(+ li.now)::after { background: var(--accent); }
+  .timeline li.now { color: var(--cream); }
+  .timeline li.now::before { border-color: var(--accent); animation: pulse 2s ease-out infinite; }
+  .timeline small { display: block; color: var(--accent); font-size: .88rem; }
+  @keyframes pulse { from { box-shadow: 0 0 0 0 #f2a93b80; } to { box-shadow: 0 0 0 .7rem #f2a93b00; } }
+
+  .okmark { width: 4.5rem; height: 4.5rem; margin-bottom: 1.5rem; color: var(--good); display: block; }
+  .okmark circle { stroke-dasharray: 152; stroke-dashoffset: 152; animation: draw .7s var(--ease) .1s forwards; }
+  .okmark path { stroke-dasharray: 30; stroke-dashoffset: 30; animation: draw .4s var(--ease) .7s forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  .receipt { border-color: #f2a93b80; background: linear-gradient(180deg, #f2a93b1a, #f2a93b00 9rem), linear-gradient(180deg, #18130f, #120e0b); }
+  .receipt .review-head { padding-bottom: 1rem; border-bottom: 1px dashed var(--line2); align-items: center; }
+  dl.rows dd.big { font: 350 1.7rem/1.1 var(--serif); color: var(--accent); }
+  .methods { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.25rem; padding-top: 1.1rem; border-top: 1px dashed var(--line2); }
+  .methods span { font-family: var(--mono); font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--soft); border: 1px solid var(--line2); border-radius: 4rem; padding: .3rem .75rem; }
+  .secure { display: flex; gap: .6rem; align-items: flex-start; } .secure svg { width: 1.1rem; height: 1.1rem; color: var(--good); flex: none; margin-top: .15rem; }
+  .fee { box-shadow: var(--lift); flex-wrap: wrap; }
+  .toast { border-radius: var(--r-in); }
+  @media (prefers-reduced-motion: reduce) { .okmark circle, .okmark path { animation: none; stroke-dashoffset: 0; } .timeline li.now::before { animation: none; } .btn, .doc, .how li { transition: none; translate: none !important; } }
+  @media print {
+    :root { --bg: #fff; --bg2: #fff; --bg3: #fff; --cream: #111; --soft: #444; --accent: #7a4d00; --good: #1d6b1d; --line: #ccc; --line2: #bbb; }
+    body { background: #fff; } header.top, footer.foot, .dock, .toast, .btn, #stFeeBox, #stMark, #stTimeline, #stLede { display: none !important; }
+    .card, .receipt { background: #fff !important; box-shadow: none; break-inside: avoid; } .status .wrap { padding: 0; max-width: none; } .status h1 { font-size: 2rem; margin: .5rem 0 1rem; }
+  }
 
   @media (max-width: 60em) {
     .hero .wrap { grid-template-columns: 1fr; }
@@ -222,7 +287,8 @@
     dl.bill { grid-template-columns: 1fr auto; gap: .55rem 1rem; } dl.bill dd { margin-bottom: 0; }
     dl.rows { grid-template-columns: 1fr; gap: .1rem; } dl.rows dd { margin-bottom: .6rem; }
     .seg { grid-template-columns: 1fr; }
-    .logo span { display: none; }
+    .logo span { display: none; } header.top .wrap { height: 4.5rem; } .logo img { height: 3.25rem; }
+    .perks b { font-size: 1.3rem; } .hero::before { background: linear-gradient(180deg, #0b090899, #0b0908); }
   }
 </style>
 </head>
@@ -243,6 +309,7 @@
         <p class="eyebrow">Become a home chef</p>
         <h1>Cook at home. <em>Earn</em> from every order.</h1>
         <p class="lede">Choose your own dishes and timings. You do the cooking, and we take care of delivery. Register here and upload your documents in one sitting.</p>
+        <ul class="perks"><li><b>About 10 min</b><span>to fill in the form</span></li><li><b>₹588.82</b><span>one-time fee, GST included</span></li><li><b>7 documents</b><span>photo or PDF, straight from your phone</span></li></ul>
       </div>
       <div class="slip" id="signin">
         <form id="phoneForm" novalidate>
@@ -266,6 +333,11 @@
       </div>
     </div>
   </section>
+  <section class="band"><div class="wrap">
+    <h2>Keep these <em>ready</em></h2>
+    <p class="lede">You will also need your 14-digit FSSAI number, bank account number and IFSC code. Your progress is saved on this device, so you can stop and come back.</p>
+    <div class="ready" id="ready"></div>
+  </div></section>
   <section class="band"><div class="wrap">
     <h2>How it <em>works</em></h2>
     <ol class="how">
@@ -396,7 +468,7 @@
   </form>
 </div></main>
 
-<div class="dock" id="dock" hidden><div class="wrap">
+<div class="dock" id="dock" hidden><i class="dockbar" id="dockBar"></i><div class="wrap">
   <button type="button" class="btn outline" id="back">Back</button>
   <span class="count" id="count"></span>
   <button type="button" class="btn" id="next">Continue</button>
@@ -408,30 +480,33 @@
   <h1>Pay the <em>registration fee</em></h1>
   <p class="lede">Your details and documents are saved. Pay the one-time registration fee. After payment you will see your full application and your receipt.</p>
   <div class="card"><div class="review-head"><h3 id="payKitchen"></h3><span class="mono" style="color:var(--soft)">One-time fee</span></div>
-    <dl class="rows bill"><dt>Registration fee</dt><dd id="payBase"></dd><dt>GST (<span id="payGstPct">18</span>%)</dt><dd id="payGst"></dd><dt class="tot">Total to pay</dt><dd class="tot" id="payTotal"></dd></dl></div>
+    <dl class="rows bill"><dt>Registration fee</dt><dd id="payBase"></dd><dt>GST (<span id="payGstPct">18</span>%)</dt><dd id="payGst"></dd><dt class="tot">Total to pay</dt><dd class="tot" id="payTotal"></dd></dl>
+    <div class="methods"><span>UPI</span><span>Cards</span><span>Net banking</span><span>Wallets</span></div></div>
   <div class="reason" id="payErr" role="alert" hidden></div>
   <div style="display:flex;gap:.75rem;flex-wrap:wrap">
     <button class="btn" id="payNow" type="button">Pay now</button>
     <button class="btn outline" id="payLater" type="button">View my application</button>
   </div>
-  <p class="secure">Payment is handled by Razorpay. You can pay by UPI, card, net banking or wallet. Mani Ruchi never sees or stores your card details.</p>
+  <p class="secure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><span>Payment is handled by Razorpay. You can pay by UPI, card, net banking or wallet. Mani Ruchi never sees or stores your card details.</span></p>
 </div></main>
 
 <!-- ================= Status ================= -->
 <main id="status" class="status" hidden><div class="wrap">
+  <svg class="okmark" id="stMark" viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><circle cx="26" cy="26" r="24"/><path d="M16 27l7 7 13-15"/></svg>
   <span class="pillstat" id="stPill"></span>
   <h1 id="stTitle"></h1>
   <p class="lede" id="stLede"></p>
   <div class="reason" id="stReason" hidden></div>
   <div class="card"><div class="review-head"><h3 id="stKitchen"></h3><span class="mono" id="stDate" style="color:var(--soft)"></span></div>
     <ol class="timeline" id="stTimeline"></ol></div>
-  <div class="card" id="stTxn" hidden><div class="review-head"><h3>Payment receipt</h3><span class="pillstat ok">Paid</span></div><dl class="rows" id="stTxnRows"></dl></div>
+  <div class="card receipt" id="stTxn" hidden><div class="review-head"><h3>Payment receipt</h3><span class="pillstat ok">Paid</span></div><dl class="rows" id="stTxnRows"></dl></div>
   <div class="card"><div class="review-head"><h3>Documents received</h3></div><ul class="checklist" id="stDocs"></ul></div>
   <div class="fee" id="stFeeBox"><div><small class="mono">Registration fee</small><b id="stFee">₹588.82</b><small>Not paid yet. Pay online to complete your application.</small></div><button class="btn" id="stPay" type="button">Pay now</button></div>
   <div class="card"><div class="review-head"><h3>Review your application</h3><span class="mono" style="color:var(--soft)">Step 07 of 07</span></div><div id="stApp"></div></div>
   <div style="display:flex;gap:.75rem;flex-wrap:wrap">
     <button class="btn" id="stEdit" type="button" hidden>Edit and resubmit</button>
     <button class="btn outline" id="stRefresh" type="button">Check status again</button>
+    <button class="btn outline" id="stPrint" type="button" hidden>Print receipt</button>
   </div>
 </div></main>
 
@@ -609,12 +684,13 @@ const hasNew = (d) => (d.multiple ? state.files[d.key].length > 0 : !!state.file
 function startWizard() { renderChips(); renderDocs(); $("#bioCount").textContent = form.elements.bio.value.length; if ($("#latitude").value) $("#locText").textContent = "Location captured."; state.reached = 0; show("wizard"); go(0); }
 function renderSteps() {
   $("#steps").innerHTML = STEPS.map((s, i) => `<li class="${i === state.step ? "active" : i < state.reached ? "done" : ""}"><button type="button" data-go="${i}" ${i > state.reached || i > LAST ? "disabled" : ""} ${i === state.step ? 'aria-current="step"' : ""}>
-    <span class="n">${String(i + 1).padStart(2, "0")}</span><span>${s.label}<small>${s.hint}</small></span></button></li>`).join("");
+    <span class="n">${i !== state.step && i < state.reached ? "✓" : String(i + 1).padStart(2, "0")}</span><span>${s.label}<small>${s.hint}</small></span></button></li>`).join("");
 }
 function go(n) {
   state.step = n; state.reached = Math.max(state.reached, n);
   $$(".panel").forEach((p) => p.classList.toggle("on", +p.dataset.step === n));
   $("#eyebrow").textContent = `Step ${String(n + 1).padStart(2, "0")} of ${String(STEPS.length).padStart(2, "0")}`;
+  $("#dockBar").style.width = `${((n + 1) / STEPS.length) * 100}%`;
   $("#bar").style.width = `${((n + 1) / STEPS.length) * 100}%`;
   $("#back").style.visibility = n === 0 ? "hidden" : "";
   $("#next").textContent = n === LAST ? "Save and pay" : "Continue";
@@ -836,7 +912,8 @@ function renderStatus(justSent, justPaid) {
   const when = (d, time) => new Date(d).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", ...(time ? { hour: "numeric", minute: "2-digit" } : {}) });
   $("#stDate").textContent = r.submittedAt ? "Sent " + when(r.submittedAt) : "";
   const steps = [["Application sent", true], ["Registration fee paid", paid], ["Documents checked", st === "approved"], ["Kitchen approved", st === "approved"]];
-  $("#stTimeline").innerHTML = steps.map(([t, d]) => `<li class="${d ? "done" : ""}">${t}</li>`).join("");
+  const nowAt = ["rejected", "suspended"].includes(st) ? -1 : steps.findIndex(([, d]) => !d);
+  $("#stTimeline").innerHTML = steps.map(([t, d], i) => `<li class="${d ? "done" : i === nowAt ? "now" : ""}">${t}${i === nowAt ? `<small>${i === 1 ? "Waiting for your payment" : "In progress"}</small>` : ""}</li>`).join("");
   const docs = s.documents || [], have = (t) => docs.filter((d) => d.type === t);
   const lines = [["Your photo", r.profilePhoto ? 1 : 0], ["FSSAI certificate", have("fssai_license").length], ["ID proof", have("id_proof").length], ["Address proof", have("address_proof").length], ["Bank proof", have("bank_proof").length], ["Kitchen and food photos", have("kitchen_photo").length]];
   $("#stDocs").innerHTML = lines.map(([t, n]) => `<li><span class="dot ${n ? "y" : ""}">${n ? "✓" : ""}</span>${t}${n > 1 ? ` (${n})` : ""}</li>`).join("");
@@ -846,11 +923,11 @@ function renderStatus(justSent, justPaid) {
   $("#stFee").textContent = rupees(f.total); $("#stFeeBox").hidden = paid; $("#stPay").textContent = "Pay " + rupees(f.total); $("#stPay").hidden = st === "suspended";
   const rows = (list) => list.filter(([, v]) => v !== undefined && v !== null && v !== "").map(([k, v, cls]) => `<dt>${k}</dt><dd${cls ? ` class="${cls}"` : ""}>${esc(v)}</dd>`).join("");
   const method = { upi: "UPI", card: "Card", netbanking: "Net banking", wallet: "Wallet", emi: "EMI" };
-  $("#stTxn").hidden = !paid;
+  $("#stTxn").hidden = !paid; $("#stPrint").hidden = !paid; $("#stMark").toggleAttribute("hidden", !(paid && ["under_verification", "approved"].includes(st)));
   $("#stTxnRows").innerHTML = paid ? rows([
     ["Transaction ID", r.registrationTransactionId, "txn-id"], ["Razorpay payment ID", r.registrationPaymentId, "txn-id"],
     ["Paid on", r.registrationPaidAt ? when(r.registrationPaidAt, true) : ""], ["Paid by", method[r.registrationPaymentMethod] || r.registrationPaymentMethod],
-    ["Registration fee", rupees(f.base)], ["GST", rupees(f.gst)], ["Total paid", rupees(f.total)], ["Paid for", "Chef registration, " + (r.kitchenName || "your kitchen")],
+    ["Registration fee", rupees(f.base)], ["GST", rupees(f.gst)], ["Total paid", rupees(f.total), "big"], ["Paid for", "Chef registration, " + (r.kitchenName || "your kitchen")],
   ]) : "";
 
   /* What the applicant submitted. */
@@ -864,6 +941,8 @@ function renderStatus(justSent, justPaid) {
   $("#stEdit").hidden = !["rejected", "under_verification"].includes(st); $("#stEdit").textContent = st === "rejected" ? "Edit and resubmit" : "Edit my details";
 }
 $("#stRefresh").onclick = async (e) => { e.target.disabled = true; try { state.server = await api("/chefs/me/registration"); renderStatus(); } catch (err) { toast(err.message); } finally { e.target.disabled = false; } };
+$("#stPrint").onclick = () => window.print();
+$("#ready").innerHTML = DOCS.map((d) => `<div><span class="doc-icon">${svg(d.icon)}</span><div><b>${d.title}</b><small>${d.key === "idProof" ? "A government photo ID such as Aadhaar." : d.desc}${d.required ? "" : " Optional."}</small></div></div>`).join("");
 $("#stEdit").onclick = () => { prefillFromServer(); startWizard(); };
 
 /* ================= Wiring ================= */
