@@ -311,7 +311,7 @@
         <p class="eyebrow">Become a home chef</p>
         <h1>Cook at home. <em>Earn</em> from every order.</h1>
         <p class="lede">Choose your own dishes and timings. You do the cooking, and we take care of delivery. Register here and upload your documents in one sitting.</p>
-        <ul class="perks"><li><b>About 10 min</b><span>to fill in the form</span></li><li><b>₹588.82</b><span>one-time fee, GST included</span></li><li><b>7 documents</b><span>photo or PDF, straight from your phone</span></li></ul>
+        <ul class="perks"><li><b>About 10 min</b><span>to fill in the form</span></li><li><b>₹588.82</b><span>one-time fee, GST included</span></li><li><b>9 documents</b><span>photo or PDF, straight from your phone</span></li></ul>
       </div>
       <div class="slip" id="signin">
         <form id="phoneForm" novalidate>
@@ -556,11 +556,15 @@ const DOCS = [
   { key: "profilePhoto", title: "Your photo", desc: "A clear, recent photo of your face.", icon: "user", required: true, images: true, via: "register", folder: "chefs" },
   { key: "fssaiCertificate", title: "FSSAI certificate", desc: "Registration or licence certificate.", icon: "shield", required: true, via: "register", folder: "documents", type: "fssai_license" },
   { key: "idProof", title: "ID proof", desc: "The ID you selected in step 3.", icon: "card", required: true, via: "register", folder: "documents", type: "id_proof" },
-  { key: "addressProof", title: "Address proof", desc: "Electricity bill, rental agreement or Aadhaar.", icon: "home", required: false, via: "document", type: "address_proof" },
+  { key: "aadhaarCard", title: "Aadhaar card", desc: "Front and back in one photo or PDF.", icon: "card", required: true, via: "document", type: "id_proof", label: "KYC: Aadhaar card" },
+  { key: "panCard", title: "PAN card", desc: "A clear copy of your PAN card.", icon: "card", required: true, via: "document", type: "id_proof", label: "KYC: PAN card" },
+  { key: "addressProof", title: "Address proof", desc: "Electricity bill or rental agreement.", icon: "home", required: false, via: "document", type: "address_proof" },
   { key: "bankProof", title: "Bank proof", desc: "Cancelled cheque or first page of passbook.", icon: "bank", required: true, via: "document", type: "bank_proof" },
   { key: "kitchenPhotos", title: "Kitchen photos", desc: "Cooking area, storage and washing area. Up to 5 photos.", icon: "camera", required: true, images: true, multiple: 5, via: "document", type: "kitchen_photo" },
   { key: "foodPhotos", title: "Food photos", desc: "Dishes you have cooked. Up to 10 photos.", icon: "pot", required: false, images: true, multiple: 10, via: "register", folder: "food" },
 ];
+/* Aadhaar and PAN are stored as "id_proof" documents. The "KYC:" label tells them apart from the ID proof chosen in step 3. */
+const isAadhaar = (d) => d.type === "id_proof" && d.label === "KYC: Aadhaar card", isPan = (d) => d.type === "id_proof" && d.label === "KYC: PAN card";
 const MAX_BYTES = 5 * 1024 * 1024, IMG_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -683,6 +687,7 @@ function prefillFromServer() {
   state.existing.profilePhoto = r.profilePhoto || null; state.existing.fssaiCertificate = r.fssaiCertificate || null; state.existing.idProof = r.idProof || null;
   state.existing.foodPhotos = Array.isArray(r.foodPhotos) ? r.foodPhotos : [];
   const docs = state.server.documents || [];
+  state.existing.aadhaarCard = docs.some(isAadhaar) || null; state.existing.panCard = docs.some(isPan) || null;
   state.existing.addressProof = docs.some((d) => d.type === "address_proof") || null;
   state.existing.bankProof = docs.some((d) => d.type === "bank_proof") || null;
   state.existing.kitchenPhotos = docs.filter((d) => d.type === "kitchen_photo" && !/^Food Photo/i.test(d.label || ""));
@@ -832,7 +837,7 @@ async function submit() {
       const items = d.multiple ? state.files[d.key] : state.files[d.key] ? [state.files[d.key]] : [];
       for (const [i, it] of items.entries()) {
         say(`Uploading ${++done} of ${total}…`);
-        const fd = new FormData(); fd.append("file", it.file); fd.append("type", d.type); fd.append("label", d.multiple ? `${d.title.replace(/s$/, "")} ${state.existing[d.key].length + i + 1}` : d.title);
+        const fd = new FormData(); fd.append("file", it.file); fd.append("type", d.type); fd.append("label", d.multiple ? `${d.title.replace(/s$/, "")} ${state.existing[d.key].length + i + 1}` : d.label || d.title);
         await api("/chefs/documents", { method: "POST", body: fd });
       }
     }
@@ -925,7 +930,7 @@ function renderStatus(justSent, justPaid) {
   const nowAt = ["rejected", "suspended"].includes(st) ? -1 : steps.findIndex(([, d]) => !d);
   $("#stTimeline").innerHTML = steps.map(([t, d], i) => `<li class="${d ? "done" : i === nowAt ? "now" : ""}">${t}${i === nowAt ? `<small>${i === 1 ? "Waiting for your payment" : "In progress"}</small>` : ""}</li>`).join("");
   const docs = s.documents || [], have = (t) => docs.filter((d) => d.type === t);
-  const lines = [["Your photo", r.profilePhoto ? 1 : 0], ["FSSAI certificate", have("fssai_license").length], ["ID proof", have("id_proof").length], ["Address proof", have("address_proof").length], ["Bank proof", have("bank_proof").length], ["Kitchen and food photos", have("kitchen_photo").length]];
+  const lines = [["Your photo", r.profilePhoto ? 1 : 0], ["FSSAI certificate", have("fssai_license").length], ["ID proof", have("id_proof").filter((d) => !isAadhaar(d) && !isPan(d)).length], ["Aadhaar card", docs.filter(isAadhaar).length ? 1 : 0], ["PAN card", docs.filter(isPan).length ? 1 : 0], ["Address proof", have("address_proof").length], ["Bank proof", have("bank_proof").length], ["Kitchen and food photos", have("kitchen_photo").length]];
   $("#stDocs").innerHTML = lines.map(([t, n]) => `<li><span class="dot ${n ? "y" : ""}">${n ? "✓" : ""}</span>${t}${n > 1 ? ` (${n})` : ""}</li>`).join("");
 
   /* Fee still due, or the receipt once it is paid. */
