@@ -274,6 +274,8 @@
     :root { --bg: #fff; --bg2: #fff; --bg3: #fff; --cream: #111; --soft: #444; --accent: #7a4d00; --good: #1d6b1d; --line: #ccc; --line2: #bbb; }
     body { background: #fff; } header.top, footer.foot, .dock, .toast, .btn, #stFeeBox, #stMark, #stTimeline, #stLede { display: none !important; }
     .card, .receipt { background: #fff !important; box-shadow: none; break-inside: avoid; } .status .wrap { padding: 0; max-width: none; } .status h1 { font-size: 2rem; margin: .5rem 0 1rem; }
+    .status .wrap::before { content: "Mani Ruchi · Chef registration"; display: block; font: .75rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: #444; border-bottom: 1px solid #ccc; padding-bottom: .5rem; margin-bottom: 1rem; }
+    dl.rows { grid-template-columns: 11rem 1fr !important; gap: .3rem 1rem !important; } dl.rows dd { margin-bottom: 0 !important; } .status .card, .status .receipt { padding: 1rem 1.25rem !important; margin-bottom: .75rem !important; }
   }
 
   @media (max-width: 60em) {
@@ -625,8 +627,13 @@ $("#otpForm").addEventListener("submit", async (e) => {
   if (code.length !== 6) { fieldErr("#otpErr", "Enter all 6 digits."); return; }
   fieldErr("#otpErr", ""); const btn = $("#verifyOtp"); btn.disabled = true;
   try {
-    /* The backend only lets approved chefs sign in with the chef role, so a new applicant is confirmed as a basic account first. */
-    const out = await api("/auth/otp/verify", { method: "POST", json: { mobile: state.phone, code, role: "customer" } });
+    const verify = (extra) => api("/auth/otp/verify", { method: "POST", json: { mobile: state.phone, code, ...extra } });
+    /* Sign in as a chef applicant. A server that has not been updated yet rejects the "applicant" field before it looks at the code,
+       so the same code can be sent again the old way (as a basic account). */
+    const out = await verify({ role: "chef", applicant: true }).catch((err) => {
+      if (err.status === 400 && /applicant/i.test(err.message)) return verify({ role: "customer" });
+      throw err;
+    });
     session.token = out.accessToken; sessionStorage.setItem("mr_phone", state.phone);
     await enter();
   } catch (err) { fieldErr("#otpErr", err.message); } finally { btn.disabled = false; }
@@ -923,7 +930,7 @@ function renderStatus(justSent, justPaid) {
 
   /* Fee still due, or the receipt once it is paid. */
   const f = fee();
-  $("#stFee").textContent = rupees(f.total); $("#stFeeBox").hidden = paid; $("#stPay").textContent = "Pay " + rupees(f.total); $("#stPay").hidden = st === "suspended";
+  $("#stFee").textContent = rupees(f.total); $("#stFeeBox").hidden = paid || ["rejected", "suspended"].includes(st); /* a rejected application is corrected and sent again before any fee is asked for */ $("#stPay").textContent = "Pay " + rupees(f.total); $("#stPay").hidden = st === "suspended";
   const rows = (list) => list.filter(([, v]) => v !== undefined && v !== null && v !== "").map(([k, v, cls]) => `<dt>${k}</dt><dd${cls ? ` class="${cls}"` : ""}>${esc(v)}</dd>`).join("");
   const method = { upi: "UPI", card: "Card", netbanking: "Net banking", wallet: "Wallet", emi: "EMI" };
   $("#stTxn").hidden = !paid; $("#stPrint").hidden = !paid; $("#stMark").toggleAttribute("hidden", !(paid && ["under_verification", "approved"].includes(st)));
