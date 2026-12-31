@@ -311,7 +311,7 @@
         <p class="eyebrow">Become a home chef</p>
         <h1>Cook at home. <em>Earn</em> from every order.</h1>
         <p class="lede">Choose your own dishes and timings. You do the cooking, and we take care of delivery. Register here and upload your documents in one sitting.</p>
-        <ul class="perks"><li><b>About 10 min</b><span>to fill in the form</span></li><li><b>₹588.82</b><span>one-time fee, GST included</span></li><li><b>9 documents</b><span>photo or PDF, straight from your phone</span></li></ul>
+        <ul class="perks"><li><b>About 10 min</b><span>to fill in the form</span></li><li><b>₹588.82</b><span>one-time fee, GST included</span></li><li><b>8 documents</b><span>photo or PDF, straight from your phone</span></li></ul>
       </div>
       <div class="slip" id="signin">
         <form id="phoneForm" novalidate>
@@ -365,7 +365,7 @@
       <p class="sub">These details are used to verify your identity and to contact you about your application.</p>
       <div class="card"><div class="grid">
         <div class="field full"><label for="fullName">Full name<span class="req">*</span></label>
-          <input id="fullName" name="fullName" maxlength="120" autocomplete="name" placeholder="As on your ID proof" data-rule="required"><div class="err">Enter your full name.</div></div>
+          <input id="fullName" name="fullName" maxlength="120" autocomplete="name" placeholder="As on your Aadhaar card" data-rule="required"><div class="err">Enter your full name.</div></div>
         <div class="field"><label for="mobileNumber">Mobile number</label>
           <div class="prefix"><span>+91</span><input id="mobileNumber" name="mobileNumber" readonly></div><div class="help">Confirmed by code.</div></div>
         <div class="field"><label for="whatsappNumber">WhatsApp number<span class="req">*</span></label>
@@ -404,13 +404,10 @@
       <h2>Licence and <em>bank</em> details</h2>
       <p class="sub">Anyone who makes food to sell must register with FSSAI or hold a licence. Your bank details are used only to pay your earnings.</p>
       <div class="card">
-        <h3>Food licence and identity</h3><p class="card-sub">You will upload copies of these in the documents step.</p>
+        <h3>Food licence</h3><p class="card-sub">You will upload the certificate, your Aadhaar card and your PAN card in the documents step.</p>
         <div class="grid">
-          <div class="field"><label for="fssaiNumber">FSSAI number<span class="req">*</span></label>
+          <div class="field full"><label for="fssaiNumber">FSSAI number<span class="req">*</span></label>
             <input id="fssaiNumber" name="fssaiNumber" inputmode="numeric" maxlength="14" placeholder="14 digits" data-rule="fssai"><div class="err">The FSSAI number must be 14 digits.</div></div>
-          <div class="field"><label for="idProofType">ID proof type<span class="req">*</span></label>
-            <select id="idProofType" name="idProofType" data-rule="required"><option value="">Select</option><option>Aadhaar Card</option><option>PAN Card</option><option>Voter ID</option><option>Driving Licence</option><option>Passport</option></select>
-            <div class="err">Choose the ID you will upload.</div></div>
         </div>
       </div>
       <div class="card">
@@ -531,7 +528,7 @@ const API = IS_LOCAL ? "http://localhost:3000/api" : ON_MANIRUCHI ? "https://api
 
 const STEPS = [
   { label: "About you", hint: "Name and contact" }, { label: "Your kitchen", hint: "Name and address" },
-  { label: "Licence and bank", hint: "FSSAI, ID, payouts" }, { label: "What you cook", hint: "Food type and cuisines" },
+  { label: "Licence and bank", hint: "FSSAI and payouts" }, { label: "What you cook", hint: "Food type and cuisines" },
   { label: "Documents", hint: "Proofs and photos" }, { label: "Payment", hint: "Registration fee" }, { label: "Review", hint: "Application and receipt" },
 ];
 const LAST = 4; /* last step of the form; payment and review follow on their own pages */
@@ -555,7 +552,6 @@ const svg = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 const DOCS = [
   { key: "profilePhoto", title: "Your photo", desc: "A clear, recent photo of your face.", icon: "user", required: true, images: true, via: "register", folder: "chefs" },
   { key: "fssaiCertificate", title: "FSSAI certificate", desc: "Registration or licence certificate.", icon: "shield", required: true, via: "register", folder: "documents", type: "fssai_license" },
-  { key: "idProof", title: "ID proof", desc: "The ID you selected in step 3.", icon: "card", required: true, via: "register", folder: "documents", type: "id_proof" },
   { key: "aadhaarCard", title: "Aadhaar card", desc: "Front and back in one photo or PDF.", icon: "card", required: true, via: "document", type: "id_proof", label: "KYC: Aadhaar card" },
   { key: "panCard", title: "PAN card", desc: "A clear copy of your PAN card.", icon: "card", required: true, via: "document", type: "id_proof", label: "KYC: PAN card" },
   { key: "addressProof", title: "Address proof", desc: "Electricity bill or rental agreement.", icon: "home", required: false, via: "document", type: "address_proof" },
@@ -563,7 +559,7 @@ const DOCS = [
   { key: "kitchenPhotos", title: "Kitchen photos", desc: "Cooking area, storage and washing area. Up to 5 photos.", icon: "camera", required: true, images: true, multiple: 5, via: "document", type: "kitchen_photo" },
   { key: "foodPhotos", title: "Food photos", desc: "Dishes you have cooked. Up to 10 photos.", icon: "pot", required: false, images: true, multiple: 10, via: "register", folder: "food" },
 ];
-/* Aadhaar and PAN are stored as "id_proof" documents. The "KYC:" label tells them apart from the ID proof chosen in step 3. */
+/* Aadhaar and PAN are stored as "id_proof" documents and told apart by their "KYC:" label. */
 const isAadhaar = (d) => d.type === "id_proof" && d.label === "KYC: Aadhaar card", isPan = (d) => d.type === "id_proof" && d.label === "KYC: PAN card";
 const MAX_BYTES = 5 * 1024 * 1024, IMG_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
@@ -677,14 +673,14 @@ function loadDraft() {
 }
 function prefillFromServer() {
   const r = state.server && state.server.registration; if (!r) return;
-  ["fullName", "whatsappNumber", "email", "kitchenName", "areaLocality", "city", "pincode", "foodType", "fssaiNumber", "idProofType", "accountHolderName", "ifscCode", "bankName", "specialDishes", "dailyCapacity"].forEach((k) => setField(k, r[k]));
+  ["fullName", "whatsappNumber", "email", "kitchenName", "areaLocality", "city", "pincode", "foodType", "fssaiNumber", "accountHolderName", "ifscCode", "bankName", "specialDishes", "dailyCapacity"].forEach((k) => setField(k, r[k]));
   setField("addressLine", (state.server.chefProfile && state.server.chefProfile.addressLine) || r.fullAddress);
   setField("accountNumber", r.accountNumber); setField("accountNumber2", r.accountNumber);
   setField("latitude", r.latitude); setField("longitude", r.longitude);
   if (Array.isArray(r.cuisines) && r.cuisines.length) state.chips.cuisines = r.cuisines.slice(0, 3);
   if (Array.isArray(r.foodCategories) && r.foodCategories.length) state.chips.foodCategories = r.foodCategories;
   /* Remember what the server already holds, so nothing has to be uploaded twice. */
-  state.existing.profilePhoto = r.profilePhoto || null; state.existing.fssaiCertificate = r.fssaiCertificate || null; state.existing.idProof = r.idProof || null;
+  state.existing.profilePhoto = r.profilePhoto || null; state.existing.fssaiCertificate = r.fssaiCertificate || null;
   state.existing.foodPhotos = Array.isArray(r.foodPhotos) ? r.foodPhotos : [];
   const docs = state.server.documents || [];
   state.existing.aadhaarCard = docs.some(isAadhaar) || null; state.existing.panCard = docs.some(isPan) || null;
@@ -825,9 +821,9 @@ async function submit() {
       address: [g("addressLine"), g("areaLocality"), g("city"), g("pincode")].join(", "),
       ...(g("latitude") ? { latitude: +g("latitude"), longitude: +g("longitude") } : {}),
       foodType: g("foodType"), cuisines: state.chips.cuisines, foodCategories: state.chips.foodCategories,
-      specialDishes: g("specialDishes"), dailyCapacity: g("dailyCapacity"), bio: g("bio"), fssaiNumber: g("fssaiNumber"), idProofType: g("idProofType"),
+      specialDishes: g("specialDishes"), dailyCapacity: g("dailyCapacity"), bio: g("bio"), fssaiNumber: g("fssaiNumber"),
       bankDetails: { accountHolderName: g("accountHolderName"), accountNumber: g("accountNumber"), ifscCode: g("ifscCode").toUpperCase(), bankName: g("bankName"), upiId: g("upiId") },
-      documents: { profilePhoto: urls.profilePhoto, fssaiCertificate: urls.fssaiCertificate, idProof: urls.idProof, foodPhotos: urls.foodPhotos || [] },
+      documents: { profilePhoto: urls.profilePhoto, fssaiCertificate: urls.fssaiCertificate, foodPhotos: urls.foodPhotos || [] },
       agreedToTerms: true,
     };
     const exists = state.server && state.server.chefProfile;
@@ -930,7 +926,7 @@ function renderStatus(justSent, justPaid) {
   const nowAt = ["rejected", "suspended"].includes(st) ? -1 : steps.findIndex(([, d]) => !d);
   $("#stTimeline").innerHTML = steps.map(([t, d], i) => `<li class="${d ? "done" : i === nowAt ? "now" : ""}">${t}${i === nowAt ? `<small>${i === 1 ? "Waiting for your payment" : "In progress"}</small>` : ""}</li>`).join("");
   const docs = s.documents || [], have = (t) => docs.filter((d) => d.type === t);
-  const lines = [["Your photo", r.profilePhoto ? 1 : 0], ["FSSAI certificate", have("fssai_license").length], ["ID proof", have("id_proof").filter((d) => !isAadhaar(d) && !isPan(d)).length], ["Aadhaar card", docs.filter(isAadhaar).length ? 1 : 0], ["PAN card", docs.filter(isPan).length ? 1 : 0], ["Address proof", have("address_proof").length], ["Bank proof", have("bank_proof").length], ["Kitchen and food photos", have("kitchen_photo").length]];
+  const lines = [["Your photo", r.profilePhoto ? 1 : 0], ["FSSAI certificate", have("fssai_license").length], ["Aadhaar card", docs.filter(isAadhaar).length ? 1 : 0], ["PAN card", docs.filter(isPan).length ? 1 : 0], ["Address proof", have("address_proof").length], ["Bank proof", have("bank_proof").length], ["Kitchen and food photos", have("kitchen_photo").length]];
   $("#stDocs").innerHTML = lines.map(([t, n]) => `<li><span class="dot ${n ? "y" : ""}">${n ? "✓" : ""}</span>${t}${n > 1 ? ` (${n})` : ""}</li>`).join("");
 
   /* Fee still due, or the receipt once it is paid. */
@@ -951,13 +947,13 @@ function renderStatus(justSent, justPaid) {
   $("#stApp").innerHTML =
     group("About you", rows([["Full name", r.fullName], ["Mobile", "+91 " + state.phone], ["WhatsApp", r.whatsappNumber ? "+91 " + r.whatsappNumber : ""], ["Email", r.email]])) +
     group("Your kitchen", rows([["Kitchen name", r.kitchenName], ["Address", [r.fullAddress || p.addressLine, r.areaLocality, r.city, r.pincode].filter((x, i, all) => x && (i === 0 || !String(all[0] || "").includes(x))).join(", ")]])) +
-    group("Licence and bank", rows([["FSSAI number", r.fssaiNumber], ["ID proof", r.idProofType], ["Account holder", r.accountHolderName], ["Account number", acct ? "•••• " + acct.slice(-4) : ""], ["IFSC", r.ifscCode], ["Bank", r.bankName], ["UPI ID", r.upiId]])) +
+    group("Licence and bank", rows([["FSSAI number", r.fssaiNumber], ["Account holder", r.accountHolderName], ["Account number", acct ? "•••• " + acct.slice(-4) : ""], ["IFSC", r.ifscCode], ["Bank", r.bankName], ["UPI ID", r.upiId]])) +
     group("What you cook", rows([["Food type", r.foodType], ["Cuisines", list(r.cuisines)], ["Categories", list(r.foodCategories)], ["Dishes you cook best", r.specialDishes], ["Daily capacity", r.dailyCapacity]]));
   $("#stEdit").hidden = !["rejected", "under_verification"].includes(st); $("#stEdit").textContent = st === "rejected" ? "Edit and resubmit" : "Edit my details";
 }
 $("#stRefresh").onclick = async (e) => { e.target.disabled = true; try { state.server = await api("/chefs/me/registration"); renderStatus(); } catch (err) { toast(err.message); } finally { e.target.disabled = false; } };
 $("#stPrint").onclick = () => window.print();
-$("#ready").innerHTML = DOCS.map((d) => `<div><span class="doc-icon">${svg(d.icon)}</span><div><b>${d.title}</b><small>${d.key === "idProof" ? "A government photo ID such as Aadhaar." : d.desc}${d.required ? "" : " Optional."}</small></div></div>`).join("");
+$("#ready").innerHTML = DOCS.map((d) => `<div><span class="doc-icon">${svg(d.icon)}</span><div><b>${d.title}</b><small>${d.desc}${d.required ? "" : " Optional."}</small></div></div>`).join("");
 $("#stEdit").onclick = () => { prefillFromServer(); startWizard(); };
 
 /* ================= Wiring ================= */
