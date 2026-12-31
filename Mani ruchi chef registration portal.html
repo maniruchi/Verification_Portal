@@ -66,6 +66,9 @@
   .slip h2 { font-size: clamp(1.75rem, 2.6vw, 2.4rem); margin-bottom: .75rem; }
   .slip > p { color: var(--soft); }
   .hint { margin-top: 1rem; font-size: .95rem; line-height: 1.4; color: var(--soft); }
+  .gbtn { margin-top: 1.5rem; min-height: 44px; color-scheme: light; }
+  .or { display: flex; align-items: center; gap: .75rem; margin: 1.5rem 0 0; font-size: .9rem; color: var(--soft); }
+  .or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line2); }
   .devnote { margin-top: 1rem; padding: .6rem .8rem; border: 1px dashed var(--line2); border-radius: var(--r); font-family: var(--mono); font-size: .75rem; color: var(--soft); }
   .otp-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: .5rem; }
   .otp-row input { text-align: center; font: 350 1.6rem/1 var(--serif); padding: .7rem 0; }
@@ -314,8 +317,23 @@
         <ul class="perks"><li><b>About 10 min</b><span>to fill in the form</span></li><li><b>₹588.82</b><span>one-time fee, GST included</span></li><li><b>8 documents</b><span>photo or PDF, straight from your phone</span></li></ul>
       </div>
       <div class="slip" id="signin">
-        <form id="phoneForm" novalidate>
+        <p id="signinWait" class="hint" style="margin-top:0">Loading sign in…</p>
+        <div id="guestBox" hidden>
           <h2>Start your application</h2>
+          <p>No sign-in needed. Fill in the form, upload your documents and pay the registration fee.</p>
+          <button class="btn wide" style="margin-top:1.25rem" id="guestStart" type="button">Open the form</button>
+          <p class="hint">Your application is kept on this phone or computer. Use the same browser to come back to it.</p>
+        </div>
+        <div id="googleBox" hidden>
+          <h2>Start your application</h2>
+          <p>Sign in with your Google account. It keeps your application safe, and you use the same account to come back to it.</p>
+          <div id="googleBtn" class="gbtn"></div>
+          <div class="err" id="googleErr"></div>
+          <p class="hint">Already applied? Sign in with the same Google account to see your status.</p>
+          <p class="or" id="orLine" hidden><span>or use your mobile number</span></p>
+        </div>
+        <form id="phoneForm" novalidate hidden>
+          <h2 id="phoneTitle">Start your application</h2>
           <p>Enter your mobile number. We will send a 6-digit code to confirm it is yours.</p>
           <div class="field" style="margin-top:1.25rem"><label for="loginMobile">Mobile number</label>
             <div class="prefix"><span>+91</span><input id="loginMobile" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="10-digit number"></div>
@@ -366,8 +384,9 @@
       <div class="card"><div class="grid">
         <div class="field full"><label for="fullName">Full name<span class="req">*</span></label>
           <input id="fullName" name="fullName" maxlength="120" autocomplete="name" placeholder="As on your Aadhaar card" data-rule="required"><div class="err">Enter your full name.</div></div>
-        <div class="field"><label for="mobileNumber">Mobile number</label>
-          <div class="prefix"><span>+91</span><input id="mobileNumber" name="mobileNumber" readonly></div><div class="help">Confirmed by code.</div></div>
+        <div class="field"><label for="mobileNumber">Mobile number<span class="req" id="mobileReq" hidden>*</span></label>
+          <div class="prefix"><span>+91</span><input id="mobileNumber" name="mobileNumber" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="10-digit number" readonly></div>
+          <div class="err">Enter a valid 10-digit mobile number.</div><div class="help" id="mobileHelp">Confirmed by code.</div></div>
         <div class="field"><label for="whatsappNumber">WhatsApp number<span class="req">*</span></label>
           <div class="prefix"><span>+91</span><input id="whatsappNumber" name="whatsappNumber" inputmode="numeric" maxlength="10" placeholder="10-digit number" data-rule="mobile"></div>
           <div class="err">Enter a valid 10-digit WhatsApp number.</div>
@@ -519,7 +538,7 @@
    backend. On maniruchi.com (it is served at www.maniruchi.com/join/register)
    it talks to api.maniruchi.com. Anywhere else it expects the API on the
    same site under /api.
-   Calls used: /auth/otp/request, /auth/otp/verify, /auth/refresh,
+   Calls used: /auth/applicant/sign-in-methods, /auth/applicant/start, /auth/google/applicant, /auth/otp/request, /auth/otp/verify, /auth/refresh,
    /chefs/me/registration, /chefs/register, /chefs/documents, /uploads,
    /payments/chef-registration/razorpay, /payments/chef-registration/verify.
 ------------------------------------------------------------------- */
@@ -568,7 +587,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const form = $("#form");
-const state = { step: 0, reached: 0, phone: "", chips: { cuisines: [], foodCategories: [] }, files: {}, existing: {}, server: null };
+const state = { step: 0, reached: 0, phone: "", google: null, guest: false, chips: { cuisines: [], foodCategories: [] }, files: {}, existing: {}, server: null };
 DOCS.forEach((d) => { state.files[d.key] = d.multiple ? [] : null; state.existing[d.key] = d.multiple ? [] : null; });
 
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), 7000); }
@@ -641,25 +660,85 @@ $("#otpForm").addEventListener("submit", async (e) => {
 });
 function signOut() {
   api("/auth/logout", { method: "POST" }, false).catch(() => {});
-  session.token = ""; sessionStorage.removeItem("mr_phone"); $("#who").hidden = true; $("#callLink").hidden = false;
-  $("#otpForm").hidden = true; $("#phoneForm").hidden = false; show("gate");
+  session.token = ""; sessionStorage.removeItem("mr_phone"); sessionStorage.removeItem("mr_google"); state.google = null; state.phone = "";
+  try { window.google.accounts.id.disableAutoSelect(); } catch (e) { /* Google sign-in not loaded */ }
+  $("#who").hidden = true; $("#callLink").hidden = false;
+  $("#otpForm").hidden = true; $("#phoneForm").hidden = !signIn.otp || signIn.guest; state.guest = false; show("gate");
+}
+
+/* Which sign-in choices to show comes from the server: Google when a client ID is set there, the mobile code unless it is switched off.
+   A server that has not been updated yet does not answer, and the mobile code is shown as before. */
+const signIn = { otp: true, google: null, guest: false };
+async function setupSignIn() {
+  try { const m = await api("/auth/applicant/sign-in-methods"); signIn.google = (m.google && m.google.clientId) || null; signIn.guest = m.guest === true; signIn.otp = m.otp !== false || (!signIn.google && !signIn.guest); } catch (e) { /* keep the mobile code */ }
+  $("#signinWait").hidden = true;
+  /* No sign-in at all: the form opens straight away and nothing else is offered. */
+  if (signIn.guest) { $("#guestBox").hidden = false; $("#phoneForm").hidden = true; return; }
+  $("#phoneForm").hidden = !signIn.otp;
+  if (!signIn.google) return;
+  $("#googleBox").hidden = false; $("#orLine").hidden = !signIn.otp; if (signIn.otp) { $("#phoneTitle").hidden = true; $("#phoneForm").style.marginTop = "1.25rem"; }
+  const sc = document.createElement("script"); sc.src = "https://accounts.google.com/gsi/client"; sc.async = true;
+  sc.onerror = () => fieldErr("#googleErr", "Google sign-in could not load. Check your connection, or switch off any ad blocker, and reload this page.");
+  sc.onload = () => {
+    window.google.accounts.id.initialize({ client_id: signIn.google, callback: onGoogle, auto_select: false, ux_mode: "popup" });
+    window.google.accounts.id.renderButton($("#googleBtn"), { type: "standard", theme: "outline", size: "large", shape: "pill", text: "continue_with", logo_alignment: "left", width: Math.min(360, $("#googleBtn").clientWidth || 320) });
+  };
+  document.head.appendChild(sc);
+}
+/* No sign-in: show the empty form now. The server is asked for a session only when the form is sent (see ensureSession),
+   so a visitor who only looks at the page creates nothing. */
+function setMobileTyped(typed) {
+  const mob = form.elements.mobileNumber; mob.readOnly = !typed; if (typed) mob.dataset.rule = "mobile"; else delete mob.dataset.rule;
+  $("#mobileReq").hidden = !typed; $("#mobileHelp").textContent = typed ? "We will call this number to confirm it before approval." : "Confirmed by code.";
+}
+function openGuestForm() {
+  state.guest = true; state.server = null; state.phone = ""; $("#who").hidden = true; $("#callLink").hidden = false;
+  setMobileTyped(true); loadDraft();
+  const mob = form.elements.mobileNumber; state.phone = /^[6-9]\d{9}$/.test(mob.value) ? mob.value : ""; mob.value = state.phone;
+  startWizard();
+}
+$("#guestStart").onclick = openGuestForm;
+async function ensureSession() {
+  if (session.token || !state.guest) return;
+  const out = await api("/auth/applicant/start", { method: "POST" });
+  session.token = out.accessToken;
+}
+async function onGoogle(resp) {
+  fieldErr("#googleErr", "");
+  try {
+    const out = await api("/auth/google/applicant", { method: "POST", json: { idToken: resp.credential } });
+    session.token = out.accessToken; sessionStorage.removeItem("mr_phone");
+    sessionStorage.setItem("mr_google", JSON.stringify({ id: out.user.id, email: out.user.email, name: out.user.name || "" }));
+    await enter();
+  } catch (err) { session.token = ""; fieldErr("#googleErr", err.message); }
 }
 $("#logout").onclick = signOut;
 
 /* After sign in: load any existing application, then show the form or the status. */
 async function enter() {
-  state.phone = sessionStorage.getItem("mr_phone") || state.phone;
+  try { state.google = JSON.parse(sessionStorage.getItem("mr_google") || "null"); } catch (e) { state.google = null; }
+  const g = state.google;
+  state.phone = g ? "" : sessionStorage.getItem("mr_phone") || state.phone;
   const data = await api("/chefs/me/registration");
-  state.server = data; state.phone = (data.user && data.user.phone) || state.phone;
-  $("#whoPhone").textContent = "+91 " + state.phone; $("#who").hidden = false; $("#callLink").hidden = true;
-  form.elements.mobileNumber.value = state.phone;
+  state.server = data; state.phone = (data.user && data.user.phone) || (g && data.registration && data.registration.mobileNumber) || state.phone;
+  /* A session with no proven phone and no Google account is a no-sign-in application. It has no "Sign out": that would lose it. */
+  state.guest = !g && !(data.user && data.user.phone);
+  if (state.guest) state.phone = (data.registration && data.registration.mobileNumber) || "";
+  $("#whoPhone").textContent = g ? g.email : "+91 " + state.phone; $("#who").hidden = state.guest; $("#callLink").hidden = !state.guest;
+  /* A mobile number proved by a code is fixed. After Google sign-in the applicant types it, and the team confirms it by phone. */
+  const mob = form.elements.mobileNumber, typed = (!!g || state.guest) && !(data.user && data.user.phone) && data.effectiveStatus !== "approved";
+  mob.value = state.phone; setMobileTyped(typed);
   if (data.effectiveStatus === "under_verification" && !isPaid()) { renderPay(); show("pay"); }
   else if (["under_verification", "approved", "rejected", "suspended"].includes(data.effectiveStatus)) { renderStatus(); show("status"); }
-  else { loadDraft(); prefillFromServer(); startWizard(); }
+  else {
+    loadDraft(); prefillFromServer();
+    if (g || state.guest) { if (!state.phone) state.phone = /^[6-9]\d{9}$/.test(mob.value) ? mob.value : ""; mob.value = state.phone; if (g) { if (!form.elements.fullName.value) setField("fullName", g.name); if (!form.elements.email.value) setField("email", g.email); } }
+    startWizard();
+  }
 }
 
 /* ================= Draft and prefill ================= */
-const draftKey = () => "mr_chef_draft_" + state.phone;
+const draftKey = () => "mr_chef_draft_" + (state.google ? "g_" + state.google.id : state.guest ? "guest" : state.phone);
 function saveDraft() {
   const data = Object.fromEntries(new FormData(form).entries()); delete data.accountNumber; delete data.accountNumber2;
   localStorage.setItem(draftKey(), JSON.stringify({ data, chips: state.chips }));
@@ -670,7 +749,7 @@ function setField(k, v) {
 }
 function loadDraft() {
   try { const d = JSON.parse(localStorage.getItem(draftKey()) || "null"); if (!d) return;
-    Object.entries(d.data || {}).forEach(([k, v]) => k !== "mobileNumber" && setField(k, v)); Object.assign(state.chips, d.chips || {}); } catch (e) { /* ignore a damaged draft */ }
+    Object.entries(d.data || {}).forEach(([k, v]) => (k !== "mobileNumber" || state.google || state.guest) && setField(k, v)); Object.assign(state.chips, d.chips || {}); } catch (e) { /* ignore a damaged draft */ }
 }
 function prefillFromServer() {
   const r = state.server && state.server.registration; if (!r) return;
@@ -806,6 +885,7 @@ async function uploadFile(item, folder) { const fd = new FormData(); fd.append("
 async function submit() {
   const btn = $("#next"), say = (t) => (btn.textContent = t); btn.disabled = true; $("#back").disabled = true;
   try {
+    await ensureSession();
     const g = (k) => form.elements[k].value.trim(), urls = {};
     const viaRegister = DOCS.filter((d) => d.via === "register"); let done = 0;
     const total = DOCS.reduce((n, d) => n + (d.multiple ? state.files[d.key].length : state.files[d.key] ? 1 : 0), 0);
@@ -1032,6 +1112,7 @@ form.addEventListener("input", (e) => {
   const el = e.target;
   if (el.inputMode === "numeric") el.value = el.value.replace(/\D/g, "");
   if (el.closest(".field.bad")) checkField(el);
+  if (el.id === "mobileNumber" && !el.readOnly) { state.phone = el.value; if ($("#sameWa").checked) form.elements.whatsappNumber.value = el.value; }
   if (el.id === "bio") $("#bioCount").textContent = el.value.length;
   if (el.name === "foodType") $("#g-foodType").classList.remove("bad");
   if (el.id === "agreedToTerms") $("#termsWrap").classList.remove("bad-text");
@@ -1049,7 +1130,17 @@ $("#locate").onclick = () => {
 };
 
 /* Returning visitor with a live session goes straight in. */
-if (session.token) enter().catch(() => { session.token = ""; show("gate"); }); else show("gate");
+async function boot() {
+  await setupSignIn();
+  if (session.token) return enter();
+  if (!signIn.guest) return show("gate");
+  /* No sign-in: a returning applicant is recognised by this browser's saved session; anyone else gets the empty form. */
+  const r = await fetch(API + "/auth/refresh", { method: "POST", credentials: "include" }).catch(() => null);
+  const body = r && r.ok ? await r.json().catch(() => null) : null;
+  if (body && body.accessToken) { session.token = body.accessToken; return enter(); }
+  openGuestForm();
+}
+show("gate"); boot().catch(() => { session.token = ""; signIn.guest ? openGuestForm() : show("gate"); });
 </script>
 </body>
 </html>
