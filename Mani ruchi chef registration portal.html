@@ -505,6 +505,7 @@
   <div style="display:flex;gap:.75rem;flex-wrap:wrap">
     <button class="btn" id="stEdit" type="button" hidden>Edit and resubmit</button>
     <button class="btn outline" id="stRefresh" type="button">Check status again</button>
+    <button class="btn" id="stInvoice" type="button" hidden>Download invoice</button>
     <button class="btn outline" id="stPrint" type="button" hidden>Print receipt</button>
   </div>
 </div></main>
@@ -934,7 +935,7 @@ function renderStatus(justSent, justPaid) {
   $("#stFee").textContent = rupees(f.total); $("#stFeeBox").hidden = paid || ["rejected", "suspended"].includes(st); /* a rejected application is corrected and sent again before any fee is asked for */ $("#stPay").textContent = "Pay " + rupees(f.total); $("#stPay").hidden = st === "suspended";
   const rows = (list) => list.filter(([, v]) => v !== undefined && v !== null && v !== "").map(([k, v, cls]) => `<dt>${k}</dt><dd${cls ? ` class="${cls}"` : ""}>${esc(v)}</dd>`).join("");
   const method = { upi: "UPI", card: "Card", netbanking: "Net banking", wallet: "Wallet", emi: "EMI" };
-  $("#stTxn").hidden = !paid; $("#stPrint").hidden = !paid; $("#stMark").toggleAttribute("hidden", !(paid && ["under_verification", "approved"].includes(st)));
+  $("#stTxn").hidden = !paid; $("#stPrint").hidden = !paid; $("#stInvoice").hidden = !paid; $("#stMark").toggleAttribute("hidden", !(paid && ["under_verification", "approved"].includes(st)));
   $("#stTxnRows").innerHTML = paid ? rows([
     ["Transaction ID", r.registrationTransactionId, "txn-id"], ["Razorpay payment ID", r.registrationPaymentId, "txn-id"],
     ["Paid on", r.registrationPaidAt ? when(r.registrationPaidAt, true) : ""], ["Paid by", method[r.registrationPaymentMethod] || r.registrationPaymentMethod],
@@ -953,6 +954,73 @@ function renderStatus(justSent, justPaid) {
 }
 $("#stRefresh").onclick = async (e) => { e.target.disabled = true; try { state.server = await api("/chefs/me/registration"); renderStatus(); } catch (err) { toast(err.message); } finally { e.target.disabled = false; } };
 $("#stPrint").onclick = () => window.print();
+/* ================= Tax invoice ================= */
+/* The server issues the invoice number and all figures; this only lays them out and saves a PDF. */
+const PDF_LIB = { src: "https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js", integrity: "sha384-Yv5O+t3uE3hunW8uyrbpPW3iw6/5/Y7HitWJBLgqfMoA36NogMmy+8wWZMpn3HWc" };
+const inr = (paise) => (paise / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+function invoiceHtml(v) {
+  const G = "#1f4d36", O = "#d98a2b", C = "#faf5e9", INK = "#1b231f", MUTE = "#6f7873", LINE = "#e8e3d5", s = v.supplier, b = v.billTo;
+  const sans = `'Anek Latin',Arial,Helvetica,sans-serif`, serif = `'Fraunces',Georgia,serif`, mono = `'DM Mono',Consolas,monospace`;
+  const cap = `font:600 10px ${sans};letter-spacing:1.4px;text-transform:uppercase;color:${MUTE}`;
+  const row = (k, val) => `<tr><td style="padding:2px 12px 2px 0;color:${MUTE};white-space:nowrap;vertical-align:top">${esc(k)}</td><td style="padding:2px 0;vertical-align:top">${esc(val)}</td></tr>`;
+  const party = (title, name, lines) => `<td style="width:50%;vertical-align:top;padding:0"><div style="${cap};margin-bottom:8px">${title}</div><div style="font:600 16px ${sans};margin-bottom:6px">${esc(name)}</div><table style="border-collapse:collapse;font:400 12px ${sans};line-height:1.45">${lines.map(([k, val]) => row(k, val)).join("")}</table></td>`;
+  const fact = (k, val, m) => `<td style="padding:14px 16px;vertical-align:top"><div style="${cap};margin-bottom:5px">${esc(k)}</div><div style="font:500 ${m ? `12px ${mono}` : `13.5px ${sans}`}">${esc(val)}</div></td>`;
+  const th = (t, extra = "") => `<th style="padding:0 10px 9px;border-bottom:1.5px solid ${INK};${cap};text-align:left;${extra}">${t}</th>`;
+  const td = (t, extra = "") => `<td style="padding:14px 10px;border-bottom:1px solid ${LINE};font:400 13px ${sans};vertical-align:top;${extra}">${t}</td>`;
+  const sum = (label, paise) => `<tr><td style="padding:6px 0;font:400 13px ${sans};color:${MUTE}">${esc(label)}</td><td style="padding:6px 0;font:500 13.5px ${sans};font-variant-numeric:tabular-nums;text-align:right">${inr(paise)}</td></tr>`;
+  return `<div style="width:794px;height:1120px;overflow:hidden;box-sizing:border-box;background:#fff;color:${INK};font-family:${sans};line-height:1.35;position:relative">
+    <div style="height:8px;background:linear-gradient(90deg,${G} 0%,${G} 62%,${O} 62%,${O} 100%)"></div>
+    <div style="padding:40px 56px 0">
+      <table style="width:100%;border-collapse:collapse"><tr>
+        <td style="width:84px;vertical-align:middle;padding:0"><div style="width:68px;height:68px;border-radius:16px;background:#0d0d0d;display:flex;align-items:center;justify-content:center;overflow:hidden"><img src="${esc($(".logo img").src)}" alt="" style="width:60px;height:60px;object-fit:contain"></div></td>
+        <td style="vertical-align:middle;padding:0"><div style="font:600 27px ${serif};color:${G};letter-spacing:-.2px">Mani Ruchi</div><div style="font:400 11.5px ${sans};color:${MUTE};margin-top:1px">Freshly Prepared &middot; Healthy &amp; Tasty &middot; 100% Homemade</div></td>
+        <td style="vertical-align:middle;text-align:right;padding:0"><div style="${cap};color:${O}">Tax Invoice</div><div style="font:600 22px ${sans};font-variant-numeric:tabular-nums;margin:3px 0 7px;letter-spacing:.2px">${esc(v.invoiceNumber)}</div>
+          <span style="display:inline-block;padding:4px 12px 3px;border-radius:999px;background:#e3f1e7;color:${G};font:600 10.5px ${sans};letter-spacing:1.2px">${esc(v.paymentStatus)}</span></td></tr></table>
+      <div style="border-top:1px solid ${LINE};margin:26px 0 24px"></div>
+      <table style="width:100%;border-collapse:collapse"><tr>
+        ${party("From", s.legalName, [["Trade name", s.tradeName], ["Address", s.address], ["GSTIN", s.gstin], ["State", s.state], ...(s.contact ? [["Contact", s.contact]] : [])])}
+        ${party("Billed to", b.name, [["Chef ID", b.chefId || "To be assigned on approval"], ["Address", b.address || "-"], ["State", b.state || "-"], ["GSTIN", b.gstin], ["Mobile", b.mobile || "-"]]).replace('padding:0">', 'padding:0 0 0 28px">')}</tr></table>
+      <table style="width:100%;border-collapse:separate;border-spacing:0;background:${C};border-radius:14px;margin-top:26px"><tr>
+        ${fact("Invoice date", v.invoiceDate)}${fact("Place of supply", v.placeOfSupply)}${fact("Payment reference", v.paymentReference || "-", true)}${fact("Reverse charge", v.reverseCharge)}</tr></table>
+      <table style="width:100%;border-collapse:collapse;margin-top:32px"><tr>${th("#", "width:22px")}${th("Description of service")}${th("SAC", "width:66px")}${th("Qty", "width:38px;text-align:right")}${th("Rate (₹)", "width:88px;text-align:right")}${th("Taxable value (₹)", "width:128px;text-align:right")}</tr>
+        ${v.items.map((it, i) => `<tr>${td(i + 1, `color:${MUTE}`)}${td(`<b style="font-weight:600">${esc(it.description)}</b>`)}${td(esc(it.sac), `font-family:${mono};font-size:12px`)}${td(it.quantity, "text-align:right")}${td(inr(it.ratePaise), `text-align:right;font-variant-numeric:tabular-nums`)}${td(inr(it.taxableValuePaise), `text-align:right;font-variant-numeric:tabular-nums`)}</tr>`).join("")}</table>
+      <table style="width:100%;border-collapse:collapse;margin-top:22px"><tr>
+        <td style="vertical-align:top;padding:6px 40px 0 0"><div style="${cap};margin-bottom:6px">Amount in words</div><div style="font:400 13px ${sans};line-height:1.5">${esc(v.amountInWords)}.</div></td>
+        <td style="width:300px;vertical-align:top;padding:0"><table style="width:100%;border-collapse:collapse">${sum("Taxable value", v.taxableValuePaise)}${v.taxes.map((t) => sum(t.label, t.paise)).join("")}${sum("Round off", v.roundOffPaise)}</table>
+          <table style="width:100%;border-collapse:separate;border-spacing:0;background:${G};border-radius:12px;margin-top:10px"><tr><td style="padding:14px 16px;font:600 10.5px ${sans};letter-spacing:1.3px;text-transform:uppercase;color:#cfe3d6">Total invoice value</td><td style="padding:14px 16px;font:600 21px ${sans};font-variant-numeric:tabular-nums;color:#fff;text-align:right;white-space:nowrap">₹ ${inr(v.totalPaise)}</td></tr></table></td></tr></table>
+    </div>
+    <div style="position:absolute;left:56px;right:56px;bottom:34px">
+      <table style="width:100%;border-collapse:collapse;border-top:1px solid ${LINE}"><tr>
+        <td style="padding:18px 30px 0 0;vertical-align:top"><div style="${cap};margin-bottom:7px">Notes</div><div style="font:400 11.5px ${sans};color:${MUTE};line-height:1.55">1. This invoice is for the one-time home chef registration / onboarding service.<br>2. No monthly subscription is charged under the stated plan.<br>3. Platform fee treatment on individual orders is separate; refer to the chef agreement / order statements.</div></td>
+        <td style="width:210px;padding:18px 0 0;vertical-align:top"><div style="${cap};margin-bottom:7px">For Mani Ruchi</div><div style="height:40px;border-bottom:1px solid ${INK};margin-bottom:6px"></div><div style="font:600 12px ${sans}">${esc(s.signatory)}</div><div style="font:400 11px ${sans};color:${MUTE}">Authorized Signatory</div></td></tr></table>
+      <div style="text-align:center;font:400 11px ${sans};color:${MUTE};margin-top:22px">Thank you for joining Mani Ruchi. Let's grow your homemade food business together!<br>This is a computer-generated invoice.</div>
+    </div></div>`;
+}
+function loadPdfLib() {
+  if (window.html2pdf) return Promise.resolve();
+  return new Promise((ok, fail) => { const s = document.createElement("script"); s.src = PDF_LIB.src; s.integrity = PDF_LIB.integrity; s.crossOrigin = "anonymous"; s.onload = ok; s.onerror = () => fail(new Error("pdf library")); document.head.appendChild(s); });
+}
+$("#stInvoice").onclick = async (e) => {
+  const btn = e.currentTarget, label = btn.textContent; btn.disabled = true; btn.textContent = "Preparing invoice…";
+  const holder = document.createElement("div"); holder.style.cssText = "position:absolute;left:0;top:0;width:794px;height:0;overflow:hidden;pointer-events:none";
+  try {
+    const invoice = await api("/payments/chef-registration/invoice");
+    holder.innerHTML = invoiceHtml(invoice); document.body.appendChild(holder);
+    const img = $("img", holder); if (img && !img.complete) await new Promise((r) => { img.onload = img.onerror = r; });
+    if (document.fonts) { await Promise.all(['600 16px "Anek Latin"', '500 16px "Anek Latin"', '400 16px "Anek Latin"', '600 20px "Fraunces"', '500 16px "DM Mono"'].map((f) => document.fonts.load(f).catch(() => null))); }
+    const name = `Mani-Ruchi-Invoice-${invoice.invoiceNumber.replace(/[^A-Za-z0-9]+/g, "-")}`;
+    try {
+      await loadPdfLib();
+      await window.html2pdf().set({ margin: 0, filename: name + ".pdf", image: { type: "jpeg", quality: 0.98 }, html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff", scrollX: 0, scrollY: 0 }, pagebreak: { mode: "avoid-all" }, jsPDF: { unit: "px", format: [794, 1123], hotfixes: ["px_scaling"] } }).from(holder.firstElementChild).save();
+    } catch (pdfErr) {
+      /* The PDF library could not load: open the invoice on its own page so it can be saved with Print → Save as PDF. */
+      const w = window.open("", "_blank");
+      if (!w) throw new Error("Allow pop-ups for this page to open your invoice.");
+      w.document.write(`<!DOCTYPE html><title>${esc(name)}</title><body style="margin:0">${holder.innerHTML}</body>`); w.document.close(); w.focus(); setTimeout(() => w.print(), 400);
+    }
+  } catch (err) { toast(err.message); }
+  finally { holder.remove(); btn.disabled = false; btn.textContent = label; }
+};
 $("#ready").innerHTML = DOCS.map((d) => `<div><span class="doc-icon">${svg(d.icon)}</span><div><b>${d.title}</b><small>${d.desc}${d.required ? "" : " Optional."}</small></div></div>`).join("");
 $("#stEdit").onclick = () => { prefillFromServer(); startWizard(); };
 
