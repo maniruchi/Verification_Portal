@@ -595,15 +595,20 @@ function show(view) { ["gate", "wizard", "pay", "status"].forEach((v) => ($("#" 
 
 /* ================= API ================= */
 const session = { get token() { return sessionStorage.getItem("mr_token") || ""; }, set token(v) { v ? sessionStorage.setItem("mr_token", v) : sessionStorage.removeItem("mr_token"); } };
+/* The portal keeps its own sign-in cookie ("as=applicant"), separate from the admin portal's, so the two never replace each other in one browser.
+   Only the mobile-code sign-in on a server that predates this falls back to the shared cookie. */
+async function refreshSession() {
+  const ask = async (q) => { const r = await fetch(API + "/auth/refresh" + q, { method: "POST", credentials: "include" }).catch(() => null); const b = r && r.ok ? await r.json().catch(() => null) : null; return (b && b.accessToken) || ""; };
+  return (await ask("?as=applicant")) || (!signIn.guest && !state.google ? await ask("") : "");
+}
 async function api(path, opts = {}, retry = true) {
   const headers = { ...(opts.json ? { "Content-Type": "application/json" } : {}), ...(session.token ? { Authorization: "Bearer " + session.token } : {}) };
   let res;
   try { res = await fetch(API + path, { method: opts.method || "GET", headers, credentials: "include", body: opts.json ? JSON.stringify(opts.json) : opts.body }); }
   catch (e) { throw new Error("Cannot reach the server. Check your connection and try again."); }
   if (res.status === 401 && retry && session.token && !path.startsWith("/auth/")) {
-    const r = await fetch(API + "/auth/refresh", { method: "POST", credentials: "include" }).catch(() => null);
-    const body = r && r.ok ? await r.json().catch(() => null) : null;
-    if (body && body.accessToken) { session.token = body.accessToken; return api(path, opts, false); }
+    const fresh = await refreshSession();
+    if (fresh) { session.token = fresh; return api(path, opts, false); }
     signOut(); throw new Error("Your session has ended. Please sign in again.");
   }
   const body = await res.json().catch(() => ({}));
@@ -659,7 +664,7 @@ $("#otpForm").addEventListener("submit", async (e) => {
   } catch (err) { fieldErr("#otpErr", err.message); } finally { btn.disabled = false; }
 });
 function signOut() {
-  api("/auth/logout", { method: "POST" }, false).catch(() => {});
+  api("/auth/logout?as=applicant", { method: "POST" }, false).catch(() => {});
   session.token = ""; sessionStorage.removeItem("mr_phone"); sessionStorage.removeItem("mr_google"); state.google = null; state.phone = "";
   try { window.google.accounts.id.disableAutoSelect(); } catch (e) { /* Google sign-in not loaded */ }
   $("#who").hidden = true; $("#callLink").hidden = false;
@@ -1063,7 +1068,7 @@ function invoiceHtml(v) {
       <table style="width:100%;border-collapse:separate;border-spacing:0;background:${C};border-radius:14px;margin-top:26px"><tr>
         ${fact("Invoice date", v.invoiceDate)}${fact("Place of supply", v.placeOfSupply)}${fact("Payment reference", v.paymentReference || "-", true)}${fact("Reverse charge", v.reverseCharge)}</tr></table>
       <table style="width:100%;border-collapse:collapse;margin-top:32px"><tr>${th("#", "width:22px")}${th("Description of service")}${th("SAC", "width:66px")}${th("Qty", "width:38px;text-align:right")}${th("Rate (₹)", "width:88px;text-align:right")}${th("Taxable value (₹)", "width:128px;text-align:right")}</tr>
-        ${v.items.map((it, i) => `<tr>${td(i + 1, `color:${MUTE}`)}${td(`<b style="font-weight:600">${esc(it.description)}</b>`)}${td(esc(it.sac), `font-family:${mono};font-size:12px`)}${td(it.quantity, "text-align:right")}${td(inr(it.ratePaise), `text-align:right;font-variant-numeric:tabular-nums`)}${td(inr(it.taxableValuePaise), `text-align:right;font-variant-numeric:tabular-nums`)}</tr>`).join("")}</table>
+        ${v.items.map((it, i) => `<tr>${td(i + 1, `color:${MUTE}`)}${td(`<b style="font-weight:600">${esc(it.description)}</b>`)}${td(esc(it.sac) || "—", `font-family:${mono};font-size:12px`)}${td(it.quantity, "text-align:right")}${td(inr(it.ratePaise), `text-align:right;font-variant-numeric:tabular-nums`)}${td(inr(it.taxableValuePaise), `text-align:right;font-variant-numeric:tabular-nums`)}</tr>`).join("")}</table>
       <table style="width:100%;border-collapse:collapse;margin-top:22px"><tr>
         <td style="vertical-align:top;padding:6px 40px 0 0"><div style="${cap};margin-bottom:6px">Amount in words</div><div style="font:400 13px ${sans};line-height:1.5">${esc(v.amountInWords)}.</div></td>
         <td style="width:300px;vertical-align:top;padding:0"><table style="width:100%;border-collapse:collapse">${sum("Taxable value", v.taxableValuePaise)}${v.taxes.map((t) => sum(t.label, t.paise)).join("")}${sum("Round off", v.roundOffPaise)}</table>
@@ -1135,9 +1140,8 @@ async function boot() {
   if (session.token) return enter();
   if (!signIn.guest) return show("gate");
   /* No sign-in: a returning applicant is recognised by this browser's saved session; anyone else gets the empty form. */
-  const r = await fetch(API + "/auth/refresh", { method: "POST", credentials: "include" }).catch(() => null);
-  const body = r && r.ok ? await r.json().catch(() => null) : null;
-  if (body && body.accessToken) { session.token = body.accessToken; return enter(); }
+  const fresh = await refreshSession();
+  if (fresh) { session.token = fresh; return enter(); }
   openGuestForm();
 }
 show("gate"); boot().catch(() => { session.token = ""; signIn.guest ? openGuestForm() : show("gate"); });
